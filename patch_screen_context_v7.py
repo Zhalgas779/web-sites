@@ -146,7 +146,7 @@ def patch_gemini(root: Path):
     if at < 0:
         raise RuntimeError("Looktionary context_translation schema field not found")
     line_start = s.rfind("\n", 0, at) + 1
-    insert_line = "            '  \"context_used\": \"полный исходный абзац из OCR целиком, с восстановленными переносами\",\\n'\\n"
+    insert_line = "            '  \"context_used\": \"полный исходный абзац из OCR целиком, с восстановленными переносами\",\\n'\n"
     s = s[:line_start] + insert_line + s[line_start:]
 
     s=once(s,
