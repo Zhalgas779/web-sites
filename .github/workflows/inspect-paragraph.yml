@@ -1,0 +1,30 @@
+name: Inspect paragraph OCR patch
+
+on:
+  push:
+    branches:
+      - tmp-wordsnap-ocr-inspect
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Decode patch
+        shell: pwsh
+        run: |
+          python -c "import base64,zlib,pathlib; p=pathlib.Path('patch_paragraph_v4.zlib.b64'); pathlib.Path('patch_paragraph_v4.py').write_bytes(zlib.decompress(base64.b64decode(p.read_text())))"
+          python -m py_compile patch_paragraph_v4.py
+      - name: Upload decoded patch source
+        uses: actions/upload-artifact@v4
+        with:
+          name: WordSnap-Paragraph-v4-Patch-Source
+          path: patch_paragraph_v4.py
+          if-no-files-found: error
+          retention-days: 3
