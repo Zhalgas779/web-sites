@@ -154,7 +154,7 @@ def patch_gemini(root: Path):
         '        res.setdefault("dict_form", word)\n        res.setdefault("context_used", sentence)\n',
         "context_used fallback")
     compile(s,str(p),"exec")
-    p.write_text(s,encoding="utf-8",newline="\\n")
+    p.write_text(s,encoding="utf-8")
 
 def patch_popup(root: Path):
     p=root/"app"/"ui"/"popup.py"
