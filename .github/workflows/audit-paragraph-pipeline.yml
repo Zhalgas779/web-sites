@@ -1,0 +1,48 @@
+name: Audit WordSnap paragraph pipeline
+
+on:
+  push:
+    branches:
+      - tmp-wordsnap-v4-source-audit
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: tmp-wordsnap-v4-source-audit
+          path: recipe
+      - uses: actions/checkout@v4
+        with:
+          repository: Wefdzen/WordSnap
+          ref: f4ae1e882c7776cd89706d5cdf649bd4e45a1263
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Restore and apply patches
+        shell: pwsh
+        run: |
+          python -c "import base64,zlib,pathlib; r=pathlib.Path('recipe'); pathlib.Path('recipe/patch_live_selection_v3.py').write_bytes(zlib.decompress(base64.b64decode((r/'patch_live_selection_v3.zlib.b64').read_text())))"
+          python -c "import base64,zlib,pathlib; r=pathlib.Path('recipe'); pathlib.Path('recipe/patch_paragraph_v4.py').write_bytes(zlib.decompress(base64.b64decode((r/'patch_paragraph_v4.zlib.b64').read_text())))"
+          $env:PYTHONIOENCODING='utf-8'
+          python recipe/patch_live_selection_v3.py source
+          python recipe/patch_paragraph_v4.py source
+          New-Item -ItemType Directory -Force audit | Out-Null
+          Copy-Item source/app/ocr.py audit/ocr.py
+          Copy-Item source/app/ui/overlay.py audit/overlay.py
+          Copy-Item source/main.py audit/main.py
+          Copy-Item source/app/ui/popup.py audit/popup.py
+          Copy-Item recipe/patch_live_selection_v3.py audit/patch_live_selection_v3.py
+      - name: Upload audited source
+        uses: actions/upload-artifact@v4
+        with:
+          name: WordSnap-Paragraph-Pipeline-Audit
+          path: audit
+          if-no-files-found: error
+          retention-days: 3
